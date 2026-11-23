@@ -700,6 +700,8 @@ html:not(.gsap) .faq details[open] p { animation: fadeUp .35s var(--ease); }
 .cta__title { margin-top: 28px; font-size: clamp(40px, 6vw, 72px); letter-spacing: -0.05em; }
 .cta__sub { margin-top: 14px; max-width: 560px; font-size: 19px; line-height: 1.5; opacity: .92; }
 .waitlist--light { margin-top: 32px; }
+/* The status line sits inside the bottom padding, so the empty state has even padding top and bottom */
+.waitlist--light .waitlist__msg { margin-bottom: -32px; }
 .waitlist--light .waitlist__field { background: #fff; border-color: transparent; box-shadow: 0 20px 40px -14px rgba(0, 40, 120, .45); }
 .waitlist--light .waitlist__field:focus-within { box-shadow: 0 0 0 4px rgba(255, 255, 255, .45), 0 20px 40px -14px rgba(0, 40, 120, .45); }
 .waitlist--light input { color: #0b0b0c; }
