@@ -248,6 +248,7 @@ figure { margin: 0; }
 .nav { display: flex; gap: 4px; }
 .nav > a { padding: 8px 14px; border-radius: 999px; color: var(--ink-2); font-size: 15px; font-weight: 500; transition: background-color .2s, color .2s; }
 .nav > a:hover { background: var(--bg-soft); color: var(--ink); }
+.nav > a[aria-current="page"], .nav > a[aria-current="page"]:hover { color: var(--ink); background: transparent; } /* selected: text colour only, no pill */
 
 .header__actions { display: flex; align-items: center; gap: 6px; }
 .theme-btn {
@@ -322,6 +323,7 @@ figure { margin: 0; }
 
 /* Intro elements wait for GSAP (a head script clears .js if GSAP never loads) */
 .js .hero [data-intro], .js .header [data-intro], .js .floats .fd, .js .reel__col { visibility: hidden; }
+.js .page-hero [data-intro], .js [data-reveal], .js .about__photo { visibility: hidden; }
 .grad {
   background: linear-gradient(90deg, var(--blue) 0%, #22b8ff 55%, var(--cyan) 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -670,20 +672,20 @@ html:not(.gsap) .panel:not([hidden]) { animation: fadeUp .5s var(--ease); }
 /* ---------- FAQ ---------- */
 .faq { display: grid; grid-template-columns: 1fr 1.6fr; gap: 64px; align-items: start; }
 .faq__head { position: sticky; top: 100px; }
-.faq__list { border-top: 1px solid var(--line); }
-.faq details { border-bottom: 1px solid var(--line); }
-.faq summary {
+.faq__list, .accordion { border-top: 1px solid var(--line); }
+.faq details, .accordion details { border-bottom: 1px solid var(--line); }
+.faq summary, .accordion summary {
   list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px;
   padding: 24px 0; font-size: 19px; font-weight: 600; letter-spacing: -0.02em;
 }
-.faq summary::-webkit-details-marker { display: none; }
-.faq summary::after {
+.faq summary::-webkit-details-marker, .accordion summary::-webkit-details-marker { display: none; }
+.faq summary::after, .accordion summary::after {
   content: ""; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--bg-soft) var(--plus-icon) center / 16px no-repeat;
   transition: transform .3s var(--ease), background-color .2s;
 }
-.faq details[open] summary::after { transform: rotate(45deg); }
-.faq summary:hover::after { background-color: var(--hover-soft); }
-.faq__a { overflow: hidden; }
+.faq details[open] summary::after, .accordion details[open] summary::after { transform: rotate(45deg); }
+.faq summary:hover::after, .accordion summary:hover::after { background-color: var(--hover-soft); }
+.faq__a, .accordion__a { overflow: hidden; }
 .faq details p { padding: 0 48px 24px 0; color: var(--ink-2); font-size: 16.5px; }
 html:not(.gsap) .faq details[open] p { animation: fadeUp .35s var(--ease); }
 
@@ -721,6 +723,105 @@ html:not(.gsap) .faq details[open] p { animation: fadeUp .35s var(--ease); }
 .footer__cols a { color: var(--muted); font-size: 15px; transition: color .2s; }
 .footer__cols a:hover { color: var(--ink); }
 .footer__bottom { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+
+/* ---------- Subpages (About, Careers, Contact, Privacy, Terms) ---------- */
+.subpage { min-height: 100vh; display: flex; flex-direction: column; }
+.subpage .page { flex: 1; } /* short pages keep the footer at the bottom of the screen */
+.page-hero { padding-block: 96px 56px; text-align: center; } /* top and bottom only, so the container keeps its side gutters */
+.page-title { font-size: clamp(40px, 6vw, 64px); letter-spacing: -0.05em; line-height: 1.02; max-width: 820px; margin: 0 auto; text-wrap: balance; }
+.page-sub { margin: 18px auto 0; max-width: 600px; font-size: 19px; line-height: 1.5; color: var(--muted); }
+.page-body { padding-bottom: calc(var(--section-gap) - 64px); } /* footer adds 64px above its content */
+.footer__cols a[aria-current="page"] { color: var(--ink); }
+
+.prose { font-size: 17px; line-height: 1.7; color: var(--ink-2); }
+.prose h2 { margin: 48px 0 12px; font-size: 24px; letter-spacing: -0.03em; color: var(--ink); scroll-margin-top: 96px; }
+.prose p, .prose ul { margin: 0 0 16px; }
+.prose ul { padding-left: 1.2em; }
+.prose li { margin-bottom: 8px; }
+.prose li::marker { color: var(--faint); }
+.prose strong { font-weight: 600; color: var(--ink); }
+/* Links inside body text (all pages): underlined in the text colour, blue on hover */
+.prose a:not(.btn), .about a:not(.btn):not(.person__link), .contact-note a {
+  color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color .2s;
+}
+.prose a:not(.btn):hover, .about a:not(.btn):not(.person__link):hover, .contact-note a:hover { color: var(--blue); }
+
+.legal__intro { padding: 20px 24px; border-radius: var(--radius); background: var(--bg-soft); color: var(--ink-2); }
+
+/* Legal pages (Privacy, Terms): a centred column, one section per row, like the home FAQ */
+.accordion-page { max-width: 760px; margin: 0 auto; }
+.accordion-page .legal__intro { margin: 0 0 40px; }
+.accordion details { scroll-margin-top: 96px; }
+.accordion__a { padding: 0 48px 8px 0; }
+.accordion__a > :last-child { margin-bottom: 24px; }
+.accordion__a h3 { margin: 24px 0 8px; font-size: 17px; letter-spacing: -0.02em; color: var(--ink); }
+
+/* Careers: each role is an accordion row with its details under the title */
+.roles__title { margin-bottom: 8px; font-size: 24px; letter-spacing: -0.03em; }
+.role__head { display: grid; gap: 4px; }
+.role__meta { font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+.role__apply { margin-top: 24px; }
+
+/* About */
+.about { display: grid; gap: var(--section-gap); } /* same spacing between sections as the home page */
+.about__photo + .about__split { margin-top: calc(64px - var(--section-gap)); } /* the intro stays close to the image */
+.about > * { min-width: 0; }
+/* A single wide image between the intro and the story headline */
+.about__photo { position: relative; margin: 0; aspect-ratio: 1200 / 630; overflow: hidden; border-radius: var(--radius-lg); background: var(--bg-soft); }
+.about__photo img { position: absolute; left: 0; top: -6%; width: 100%; height: 112%; object-fit: cover; } /* extra height leaves room for the scroll drift */
+.about__split { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+.about__split h2 { font-size: 28px; letter-spacing: -0.035em; }
+.about__split p { margin: 12px 0 0; font-size: 17px; line-height: 1.65; color: var(--ink-2); }
+/* Founders: two photos side by side. Name and title sit on the photo; on hover (see pages.js)
+   the bio and links slide up over it. Without hover, everything sits below the photo. */
+.team__grid { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px; } /* full content width, edge to edge within the page margins */
+.person__card { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.person__photo { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: var(--radius-lg); object-fit: cover; }
+.person__scrim { display: none; }
+.person__body { display: flex; flex-direction: column; align-items: center; padding-top: 20px; }
+.person__photo--initials {
+  display: grid; place-items: center; color: #fff; font-size: 26px; font-weight: 650; letter-spacing: -0.02em;
+  background: linear-gradient(180deg, #00E6FF 0%, #0086F6 100%);
+}
+.person h3 { font-size: 22px; }
+.person__role { margin: 4px 0 0; font-size: 15px; font-weight: 500; color: var(--muted); }
+.person__bio { max-width: 440px; margin: 14px auto 0; font-size: 16px; line-height: 1.6; color: var(--ink-2); }
+.person__links { padding-top: 20px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 20px; }
+.about a.person__link { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--ink); text-decoration: none; transition: color .2s; }
+.person__link svg { width: 16px; height: 16px; fill: currentColor; }
+.person__link svg.person__stroke { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.about a.person__link:hover { color: var(--blue); }
+
+/* Hover mode (mouse or trackpad, motion allowed): the details sit on the photo */
+.person--hover .person__card { overflow: hidden; border-radius: var(--radius-lg); isolation: isolate; }
+.person--hover .person__photo { border-radius: 0; }
+.person--hover .person__scrim {
+  display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(8, 10, 14, 0) 40%, rgba(8, 10, 14, .8) 100%);
+}
+.person--hover .person__scrim::after { content: ""; position: absolute; inset: 0; background: rgba(8, 10, 14, .74); opacity: var(--dim, 0); }
+.person--hover .person__body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 28px; color: #fff; }
+.person--hover .person__role, .person--hover .person__bio { color: rgba(255, 255, 255, .82); }
+.about .person--hover a.person__link { color: #fff; }
+.about .person--hover a.person__link:hover { color: var(--blue); } /* same blue as every other link */
+.person--hover .person__more { overflow: hidden; }
+
+/* Contact */
+.contact-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; max-width: 880px; margin: 0 auto; }
+.contact-card {
+  display: flex; flex-direction: column; padding: 32px 28px; border-radius: var(--radius-lg);
+  background: var(--bg-soft); border: 1px solid transparent; transition: border-color .2s;
+}
+.contact-card:hover { border-color: var(--line-strong); }
+.contact-card h2 { font-size: 22px; letter-spacing: -0.03em; }
+.contact-card p { margin: 8px 0 24px; color: var(--muted); line-height: 1.55; }
+/* Same as the profile links: mail icon and address in the text colour, blue on hover */
+.contact-card__link { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; color: var(--ink); transition: color .2s; }
+.contact-card__link svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.contact-card:hover .contact-card__link, .contact-card:focus-visible .contact-card__link { color: var(--blue); }
+.contact-note { margin: 40px 0 0; text-align: center; color: var(--muted); }
+/* About: the careers line sits just under the founders */
+.about .about__note { margin-top: calc(48px - var(--section-gap)); }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1180px) {
@@ -777,6 +878,11 @@ html:not(.gsap) .faq details[open] p { animation: fadeUp .35s var(--ease); }
   .story { grid-template-columns: 1fr; }
   .faq { grid-template-columns: 1fr; gap: 32px; }
   .faq__head { position: static; }
+
+  .page-hero { padding-block: 64px 40px; }
+  .about__photo + .about__split { margin-top: calc(40px - var(--section-gap)); }
+  .about__split { grid-template-columns: 1fr; gap: 32px; }
+  .team__grid { grid-template-columns: 1fr; gap: 32px; }
 }
 
 @media (max-width: 640px) {
@@ -796,8 +902,13 @@ html:not(.gsap) .faq details[open] p { animation: fadeUp .35s var(--ease); }
   .waitlist input { padding: 0 12px; flex-basis: 100%; text-align: center; }
   .waitlist .btn { width: 100%; }
   .cta { padding: 64px 20px; border-radius: var(--radius-lg); }
+  .contact-grid { grid-template-columns: 1fr; }
+  .page-title { font-size: 36px; }
+  .page-sub { font-size: 17px; }
   .faq summary { font-size: 17px; }
   .faq details p { padding-right: 0; }
+  .accordion summary { font-size: 17px; }
+  .accordion__a { padding-right: 0; }
   .footer__cols { gap: 40px; }
   .ui-court img { width: 52px; height: 52px; }
   .ui-post > img { width: 56px; height: 56px; }
@@ -807,4 +918,5 @@ html:not(.gsap) .faq details[open] p { animation: fadeUp .35s var(--ease); }
   *, *::before, *::after { animation-duration: .001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
   .reel__track { animation: none !important; }
   .js .hero [data-intro], .js .header [data-intro], .js .floats .fd, .js .reel__col { visibility: visible; }
+  .js .page-hero [data-intro], .js [data-reveal], .js .about__photo { visibility: visible; }
 }

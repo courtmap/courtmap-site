@@ -30,3 +30,6 @@ npm-debug.log*
 
 # Local test pages
 __*.html
+
+# Original headshots (about 2MB each). The site uses the smaller JPEG copies.
+assets/photos/*-headshot.png
