@@ -97,7 +97,7 @@
           <img class="tile tile--badge" src="assets/badges/badge-blue.png" alt="" draggable="false">
         </div></div></div>
       </div>
-      <div class="float" data-depth="1" data-m style="--x:12%;--y:71%;--mx:9%;--my:calc(50% + 200px);--w:104px;--r:5deg">
+      <div class="float" data-depth="1" data-m style="--x:12%;--y:71%;--mx:9%;--my:calc(50% - 16px);--w:104px;--r:5deg">
         <div class="fp"><div class="fd"><div class="fi">
           <img class="tile tile--challenge" src="assets/challenges/november.jpg" alt="" draggable="false">
         </div></div></div>
@@ -124,7 +124,7 @@
       <div class="title-wrap">
         <h1 class="hero__title" data-intro>Find a court. <br class="br-sm">Fill a game. <br class="br-lg">Build your crew.</h1>
       </div>
-      <p class="hero__sub" data-intro>Every tennis, padel and pickleball court near you, plus open games and a crew to play them with.</p>
+      <p class="hero__sub" data-intro>Every tennis, padel and pickleball court near you, plus open games and a platform to build genuine connections.</p>
 
       <form class="waitlist" data-source="Website hero" data-intro novalidate>
         <div class="waitlist__field">
@@ -134,9 +134,19 @@
           <input class="waitlist__hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button class="btn btn--blue magnetic" type="submit">Join the waitlist</button>
         </div>
+        <div class="waitlist__below">
+          <p class="waitlist__note">Free to join · No spam, just your invite</p>
+          <div class="waitlist__consent-group">
+            <label class="waitlist__consent" for="consent-hero">
+              <input class="waitlist__check" id="consent-hero" type="checkbox" name="consent" value="yes" required>
+              <span class="waitlist__box" aria-hidden="true"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg></span>
+              <span>Yes, email me about CourtMap's launch, my invite and other CourtMap news.<br>I'm 18 or older. I can unsubscribe at any time.</span>
+            </label>
+            <p class="waitlist__legal">Operated by Deuce Labs Inc. · <a href="/contact/#operator">Contact details</a></p>
+          </div>
+        </div>
         <p class="waitlist__msg" role="status" aria-live="polite"></p>
       </form>
-      <p class="hero__note" data-intro>Free to join · No spam, just your invite</p>
     </div>
   </div>
 
@@ -538,11 +548,15 @@
       </details>
       <details>
         <summary>How do points and badges work?</summary>
-        <div class="faq__a"><p>Games and challenges earn you points. Points move you up the monthly leaderboards and unlock badges that stay on your profile.</p></div>
+        <div class="faq__a"><p>Games and challenges earn you points. Points move you up the monthly leaderboards and unlock badges that stay on your profile. For the launch-only Founding Member badge, see the question below.</p></div>
+      </details>
+      <details>
+        <summary>What is the Founding Member badge?</summary>
+        <div class="faq__a"><p>The Founding Member badge is awarded to the first 500 active players on the app. No purchase is necessary, and joining the waitlist doesn't guarantee a badge. <a href="/terms/#badge">See the rules</a>.</p></div>
       </details>
       <details>
         <summary>Can I find people at my level?</summary>
-        <div class="faq__a"><p>Use the Preferences filter to narrow games to what suits you, and see who's already in a game before you join.</p></div>
+        <div class="faq__a"><p>Yes. When you sign up, you give yourself a level for each sport, so you're matched with people who play like you.</p></div>
       </details>
       <details>
         <summary>When can I start using it?</summary>
@@ -559,14 +573,25 @@
       <div class="cta__icon">
         <img src="assets/brand/courtmap-mark.svg" alt="CourtMap" width="128" height="68">
       </div>
-      <h2 class="cta__title">Claim your Founder's Badge</h2>
-      <p class="cta__sub">Join the waitlist and secure your spot for the chance to earn a founder's badge upon launch.</p>
+      <h2 class="cta__title">Join the waitlist</h2>
+      <p class="cta__sub">Be one of the first 500 active players on the app and claim your Founding Member badge after launch.</p>
       <form class="waitlist waitlist--light" data-source="Website footer CTA" novalidate>
         <div class="waitlist__field">
           <label class="sr-only" for="email-cta">Email address</label>
           <input id="email-cta" type="email" name="email" placeholder="you@email.com" autocomplete="email" required>
           <input class="waitlist__hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button class="btn btn--dark magnetic" type="submit">Join the waitlist</button>
+        </div>
+        <div class="waitlist__below">
+          <p class="waitlist__note">Free to join · No spam, just your invite</p>
+          <div class="waitlist__consent-group">
+            <label class="waitlist__consent" for="consent-cta">
+              <input class="waitlist__check" id="consent-cta" type="checkbox" name="consent" value="yes" required>
+              <span class="waitlist__box" aria-hidden="true"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg></span>
+              <span>Yes, email me about CourtMap's launch, my invite and other CourtMap news.<br>I'm 18 or older. I can unsubscribe at any time.</span>
+            </label>
+            <p class="waitlist__legal">Operated by Deuce Labs Inc. · <a href="/contact/#operator">Contact details</a></p>
+          </div>
         </div>
         <p class="waitlist__msg" role="status" aria-live="polite"></p>
       </form>
@@ -607,7 +632,7 @@
     </nav>
   </div>
   <div class="container footer__bottom">
-    <span>© <span id="year">2026</span> Deuce Labs Inc.</span>
+    <span>© <span id="year">2026</span> Deuce Labs Inc. · 55 Charles St E, Toronto, ON M4Y 0J1</span>
     <span>Made for players in Toronto</span>
   </div>
 </footer>

@@ -125,6 +125,10 @@
   // The endpoint lives in <meta name="waitlist-endpoint"> in index.html. Each signup is sent
   // as a Loops contact with userGroup "Waitlist" and a source naming the form it came from.
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  // The wording shown next to the consent checkbox. If it changes, update it here and bump the version,
+  // so each contact's record shows exactly what they agreed to.
+  const CONSENT_VERSION = 'waitlist-consent-v1-2026-12-04';
+  const CONSENT_TEXT = "Yes, email me about CourtMap's launch, my invite and other CourtMap news. I'm 18 or older. I can unsubscribe at any time.";
   const forms = $$('form.waitlist');
   const endpoint = () => ($('meta[name="waitlist-endpoint"]')?.content || '').trim();
   const markJoined = (form) => {
@@ -141,7 +145,14 @@
       console.warn('[waitlist] No endpoint set: add your Loops form endpoint to <meta name="waitlist-endpoint"> in index.html.');
       throw new Error('Signups aren’t open just yet. Please check back soon.');
     }
-    const body = new URLSearchParams({ email, userGroup: 'Waitlist', source });
+    const body = new URLSearchParams({
+      email,
+      userGroup: 'Waitlist',
+      source,
+      consentTimestamp: new Date().toISOString(),
+      consentText: CONSENT_TEXT,
+      consentVersion: CONSENT_VERSION,
+    });
     let res;
     try {
       res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
@@ -162,19 +173,90 @@
     const btn = $('button[type="submit"]', form);
     const msg = $('.waitlist__msg', form);
     const trap = $('.waitlist__hp', form);
+    const consent = $('input[name="consent"]', form);
     const label = btn.textContent;
+    const consentRow = consent?.closest('.waitlist__consent');
+    // The checkbox and the operator line under it (who's asking, as CASL requires) reveal together
+    const consentGroup = consentRow?.closest('.waitlist__consent-group') || consentRow;
+    // Messages show for a few seconds, then fade away. The space they use stays reserved
+    // (min-height), so nothing moves when they go. An error's red checkbox clears with it,
+    // so the box is never red without its explanation.
+    const MSG_SECONDS = 5;
+    let hideMsg = null;
+    // In the banner the operator line sits in the message spot (see .waitlist--light .waitlist__legal)
+    const legal = $('.waitlist__legal', form);
+    const legalSharesMsg = () => legal && getComputedStyle(legal).position === 'absolute';
+    const showLegal = (on) => {
+      if (!legalSharesMsg()) return;
+      if (!window.gsap) { legal.style.visibility = on ? '' : 'hidden'; return; }
+      // Out instantly, so it's never under a message even for a frame; back with a short fade
+      // only once the message has gone
+      if (on) gsap.to(legal, { autoAlpha: 1, duration: 0.3, ease: 'power1.out', overwrite: true });
+      else gsap.set(legal, { autoAlpha: 0, overwrite: true });
+    };
+    const clearMsg = () => {
+      showLegal(true);
+      msg.textContent = '';
+      msg.className = 'waitlist__msg';
+      consentRow?.classList.remove('is-error');
+      consent?.removeAttribute('aria-invalid');
+    };
     const say = (text, kind) => {
+      hideMsg?.kill();
+      window.gsap?.killTweensOf(msg);
       msg.textContent = text;
       msg.className = `waitlist__msg is-${kind}`;
-      window.gsap?.fromTo(msg, { y: 8, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: 'power3.out' });
+      showLegal(!text);
+      if (!window.gsap) return;
+      gsap.fromTo(msg, { y: 8, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: 'power3.out' });
+      if (!text) return;
+      hideMsg = gsap.delayedCall(MSG_SECONDS, () => {
+        if (reduceMotion.matches) { clearMsg(); return; }
+        gsap.to(msg, { autoAlpha: 0, duration: 0.4, ease: 'power1.in', onComplete: clearMsg });
+      });
     };
-    input.addEventListener('input', () => { if (msg.classList.contains('is-error')) say('', 'idle'); });
+    const clearError = () => {
+      consentRow?.classList.remove('is-error');
+      consent?.removeAttribute('aria-invalid');
+      if (msg.classList.contains('is-error')) say('', 'idle');
+    };
+    // The consent row stays hidden until the email looks valid, then fades in. In the hero it
+    // crossfades with the "Free to join" note, which shares its slot (see .waitlist__below), so
+    // nothing on the page moves. Once shown it stays, even if the email is edited again.
+    const note = $('.waitlist__note', form);
+    const revealConsent = () => {
+      if (!consentGroup || consentGroup.classList.contains('is-shown')) return;
+      if (!window.gsap || reduceMotion.matches) {
+        consentGroup.classList.add('is-shown');
+        if (note) note.hidden = true;
+        return;
+      }
+      gsap.set(consentGroup, { autoAlpha: 0 });
+      consentGroup.classList.add('is-shown');
+      const tl = gsap.timeline({ defaults: { duration: 0.35, ease: 'power1.inOut' } });
+      if (note) tl.to(note, { autoAlpha: 0, onComplete: () => { note.hidden = true; } }, 0);
+      tl.to(consentGroup, { autoAlpha: 1, clearProps: 'opacity,visibility' }, 0);
+    };
+    const checkEmail = () => { if (EMAIL.test(input.value.trim())) revealConsent(); };
+    input.addEventListener('input', () => { clearError(); checkEmail(); });
+    input.addEventListener('change', checkEmail); // autofill
+    checkEmail(); // an email restored by the browser
+    consent?.addEventListener('change', clearError);
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (btn.disabled) return;
       const email = input.value.trim();
       if (!EMAIL.test(email)) { say('Enter a valid email address.', 'error'); input.focus(); return; }
+      // Nothing is sent unless the consent box is ticked
+      if (!consent?.checked) {
+        revealConsent();
+        consentRow?.classList.add('is-error');
+        consent?.setAttribute('aria-invalid', 'true');
+        say('Please tick the box to get emails from CourtMap.', 'error');
+        consent?.focus();
+        return;
+      }
       btn.disabled = true;
       btn.textContent = 'Joining…';
       try {
@@ -258,7 +340,7 @@
         .fromTo('.pill', { autoAlpha: 0, y: -8 }, { autoAlpha: 1, y: 0, duration: 0.7 }, 0.05)
         .set(title, { autoAlpha: 1 }, 0.1)
         .from(split.words, { yPercent: 125, duration: 1, stagger: 0.07, ease: 'power4.out' }, 0.15)
-        .fromTo(['.hero__sub', '.waitlist', '.hero__note'].map((s) => $('.hero ' + s)),
+        .fromTo(['.hero__sub', '.waitlist'].map((s) => $('.hero ' + s)),
           { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.1 }, 0.6)
         .fromTo(fds,
           { x: (i) => burst[i].x, y: (i) => burst[i].y, scale: 0.7, autoAlpha: 0 },

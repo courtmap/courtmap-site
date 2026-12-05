@@ -330,10 +330,9 @@ figure { margin: 0; }
   padding-bottom: .06em;
 }
 .hero__sub { margin-top: 24px; max-width: 620px; font-size: clamp(17px, 2vw, 20px); color: var(--muted); line-height: 1.5; }
-.hero__note { margin-top: 14px; font-size: 13px; color: var(--muted); }
 
 /* ---------- Waitlist form ---------- */
-.waitlist { margin-top: 36px; width: 100%; max-width: 520px; }
+.waitlist { --waitlist-gap: 36px; margin-top: var(--waitlist-gap); width: 100%; max-width: 520px; } /* gap above the field, repeated below it */
 .waitlist__field {
   display: flex; align-items: center; gap: 8px;
   padding: 6px 6px 6px 18px; border-radius: 999px;
@@ -353,6 +352,58 @@ figure { margin: 0; }
 /* Spam trap: hidden from people, filled in by bots */
 .waitlist__hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .waitlist.is-done .waitlist__field { opacity: .6; pointer-events: none; }
+/* Consent row with the CourtMap design system checkbox (never pre-ticked).
+   Box: 24px, 8px corners, 1px outline stroke; checked fills Active Brand blue with a white check;
+   error takes the danger tint; focus shows the 4px outer ring. */
+.waitlist {
+  --cb-stroke: #b6b6b6; --cb-stroke-hover: #969696; --cb-brand: #0086f6; --cb-brand-hover: #0073e1;
+  --cb-danger: #ff3b30; --cb-danger-tint: #fff1ee; --cb-focus: #000;
+}
+:root[data-theme="dark"] .waitlist {
+  --cb-stroke: #3d3d3d; --cb-stroke-hover: #595959; --cb-brand-hover: #1d9aff; --cb-danger-tint: #3f0000; --cb-focus: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .waitlist { --cb-stroke: #3d3d3d; --cb-stroke-hover: #595959; --cb-brand-hover: #1d9aff; --cb-danger-tint: #3f0000; --cb-focus: #fff; }
+}
+.waitlist__consent {
+  position: relative; display: flex; align-items: center; gap: 8px;
+  font-size: 13px; line-height: 1.45; text-align: left; color: var(--muted); cursor: pointer;
+}
+/* The note and the consent row share one slot under the field, stacked in the same grid cell.
+   The slot is always as tall as the consent row, so swapping them is a pure crossfade: nothing moves. */
+.waitlist__below { display: grid; margin-top: var(--waitlist-gap); }
+.waitlist__below > * { grid-area: 1 / 1; }
+.js .waitlist__consent-group:not(.is-shown) { visibility: hidden; opacity: 0; } /* revealed once a valid email is typed (main.js) */
+/* Who's asking for consent: sits under the consent text, lined up with it (24px box + 8px gap) */
+.waitlist__legal { margin: 6px 0 0; padding-left: 32px; font-size: 12px; line-height: 1.45; text-align: left; color: var(--muted); }
+.waitlist__legal a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color .2s; } /* same as the site's other inline links */
+.waitlist__legal a:hover { color: var(--blue); }
+/* Banner: the operator line uses the space already kept for success/error messages, so the banner
+   doesn't grow. It steps aside while a message shows (main.js) and is back when it clears. */
+.waitlist--light .waitlist__consent-group { position: relative; }
+.waitlist--light .waitlist__legal { position: absolute; left: 0; right: 0; top: calc(100% + 10px); margin: 0; }
+/* Hero note under the field; the consent row takes its place once the email is valid */
+.waitlist__note { align-self: start; margin: 0; font-size: 13px; line-height: 1.45; text-align: center; color: var(--muted); }
+html:not(.js) .waitlist__note { display: none; } /* no JS: the consent row shows from the start */
+.waitlist .waitlist__check { position: absolute; left: 0; top: 50%; translate: 0 -50%; flex: none; width: 24px; height: 24px; margin: 0; padding: 0; opacity: 0; cursor: inherit; }
+.waitlist__box {
+  box-sizing: border-box; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; border-radius: 8px; border: 1px solid var(--cb-stroke); background: transparent; color: #fff;
+  transition: background-color .15s, border-color .15s;
+}
+.waitlist__box svg { display: block; opacity: 0; }
+.waitlist__consent:hover .waitlist__box { border-color: var(--cb-stroke-hover); }
+.waitlist__check:checked + .waitlist__box { background: var(--cb-brand); border-color: var(--cb-brand); }
+.waitlist__check:checked + .waitlist__box svg { opacity: 1; }
+.waitlist__consent:hover .waitlist__check:checked + .waitlist__box { background: var(--cb-brand-hover); border-color: var(--cb-brand-hover); }
+.waitlist__consent.is-error .waitlist__box { background: var(--cb-danger-tint); border-color: var(--cb-danger); }
+.waitlist__check:focus-visible + .waitlist__box { outline: 4px solid var(--cb-focus); outline-offset: 0; }
+/* On the blue banner: white outline; checked is white with a brand-blue check so it stays visible */
+:root .waitlist.waitlist--light { --cb-stroke: rgba(255, 255, 255, .75); --cb-stroke-hover: #fff; --cb-focus: #fff; }
+.waitlist--light .waitlist__consent, .waitlist--light .waitlist__note, .waitlist--light .waitlist__legal, .waitlist--light .waitlist__legal a { color: #fff; }
+.waitlist--light .waitlist__legal a:hover { color: #0b0b0c; } /* blue would vanish on the blue banner; dark matches its button */
+.waitlist--light .waitlist__check:checked + .waitlist__box,
+.waitlist--light .waitlist__consent:hover .waitlist__check:checked + .waitlist__box { background: #fff; border-color: #fff; color: var(--cb-brand); }
 
 /* ---------- Screen carousel (three vertical columns) ---------- */
 .reel {
@@ -672,7 +723,10 @@ html:not(.gsap) .panel:not([hidden]) { animation: fadeUp .5s var(--ease); }
 /* ---------- FAQ ---------- */
 .faq { display: grid; grid-template-columns: 1fr 1.6fr; gap: 64px; align-items: start; }
 .faq__head { position: sticky; top: 100px; }
-.faq__list, .accordion { border-top: 1px solid var(--line); }
+.faq__list { border-top: 1px solid var(--line); }
+/* Subpage accordions: the top line belongs to the first item, so it fades up with it
+   instead of sitting still while the rest of the list animates in */
+.accordion > details:first-child { border-top: 1px solid var(--line); }
 .faq details, .accordion details { border-bottom: 1px solid var(--line); }
 .faq summary, .accordion summary {
   list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px;
@@ -701,7 +755,7 @@ html:not(.gsap) .faq details[open] p { animation: fadeUp .35s var(--ease); }
 .cta__icon img { width: 100%; height: auto; }
 .cta__title { margin-top: 28px; font-size: clamp(40px, 6vw, 72px); letter-spacing: -0.05em; }
 .cta__sub { margin-top: 14px; max-width: 560px; font-size: 19px; line-height: 1.5; opacity: .92; }
-.waitlist--light { margin-top: 32px; }
+.waitlist--light { --waitlist-gap: 32px; }
 /* The status line sits inside the bottom padding, so the empty state has even padding top and bottom */
 .waitlist--light .waitlist__msg { margin-bottom: -32px; }
 .waitlist--light .waitlist__field { background: #fff; border-color: transparent; box-shadow: 0 20px 40px -14px rgba(0, 40, 120, .45); }
@@ -741,10 +795,10 @@ html:not(.gsap) .faq details[open] p { animation: fadeUp .35s var(--ease); }
 .prose li::marker { color: var(--faint); }
 .prose strong { font-weight: 600; color: var(--ink); }
 /* Links inside body text (all pages): underlined in the text colour, blue on hover */
-.prose a:not(.btn), .about a:not(.btn):not(.person__link), .contact-note a {
+.prose a:not(.btn), .about a:not(.btn):not(.person__link), .contact-note a, .faq__a a {
   color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color .2s;
 }
-.prose a:not(.btn):hover, .about a:not(.btn):not(.person__link):hover, .contact-note a:hover { color: var(--blue); }
+.prose a:not(.btn):hover, .about a:not(.btn):not(.person__link):hover, .contact-note a:hover, .faq__a a:hover { color: var(--blue); }
 
 .legal__intro { padding: 20px 24px; border-radius: var(--radius); background: var(--bg-soft); color: var(--ink-2); }
 
@@ -820,6 +874,7 @@ html:not(.gsap) .faq details[open] p { animation: fadeUp .35s var(--ease); }
 .contact-card__link svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .contact-card:hover .contact-card__link, .contact-card:focus-visible .contact-card__link { color: var(--blue); }
 .contact-note { margin: 40px 0 0; text-align: center; color: var(--muted); }
+.contact-note + .contact-note { margin-top: 12px; }
 /* About: the careers line sits just under the founders */
 .about .about__note { margin-top: calc(48px - var(--section-gap)); }
 
