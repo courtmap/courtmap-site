@@ -874,7 +874,6 @@ html:not(.gsap) .faq details[open] p { animation: fadeUp .35s var(--ease); }
 .contact-card__link svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .contact-card:hover .contact-card__link, .contact-card:focus-visible .contact-card__link { color: var(--blue); }
 .contact-note { margin: 40px 0 0; text-align: center; color: var(--muted); }
-.contact-note + .contact-note { margin-top: 12px; }
 /* About: the careers line sits just under the founders */
 .about .about__note { margin-top: calc(48px - var(--section-gap)); }
 
